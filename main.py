@@ -52,3 +52,14 @@ def create_user(user: User):
     # Превращаем модель Pydantic в словарь и добавляем в список
     users_db.append(user.dict())
     return {"message": "User created", "user": user}
+
+@app.put("/users/{user_id}")
+def update_user_complete(user_id: int, updated_user: User):
+    """Полностью заменяет пользователя с указанным ID"""
+    for index, user in enumerate(users_db):
+        if user["id"] == user_id:
+            # Полная замена элемента списка
+            users_db[index] = updated_user.dict()
+            return {"message": "User updated completely", "user": updated_user}
+    
+    raise HTTPException(status_code=404, detail="User not found")
