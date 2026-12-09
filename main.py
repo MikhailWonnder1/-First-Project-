@@ -63,3 +63,34 @@ def update_user_complete(user_id: int, updated_user: User):
             return {"message": "User updated completely", "user": updated_user}
     
     raise HTTPException(status_code=404, detail="User not found")
+
+
+# Модель для обновления (все поля могут быть пустыми)
+class UserUpdate(BaseModel):
+    name: Optional[str] = None
+    age: Optional[int] = None
+
+@app.patch("/users/{user_id}")
+def update_user_partial(user_id: int, user_update: UserUpdate):
+    """Обновляет только переданные поля"""
+    for user in users_db:
+        if user["id"] == user_id:
+            # Если прислали имя — обновляем имя
+            if user_update.name is not None:
+                user["name"] = user_update.name
+            # Если прислали возраст — обновляем возраст
+            if user_update.age is not None:
+                user["age"] = user_update.age
+            return {"message": "User updated partially", "user": user}
+            
+    raise HTTPException(status_code=404, detail="User not found")
+
+@app.delete("/users/{user_id}")
+def delete_user(user_id: int):
+    """Удаляет пользователя по ID"""
+    for index, user in enumerate(users_db):
+        if user["id"] == user_id:
+            del users_db[index] # Удаляем из списка
+            return {"message": f"User {user_id} deleted"}
+            
+    raise HTTPException(status_code=404, detail="User not found")
