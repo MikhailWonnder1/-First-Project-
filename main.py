@@ -2,7 +2,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-
+from pydantic import BaseModel
 
 app = FastAPI(
         title="Task Manager API",
@@ -98,3 +98,35 @@ def delete_user(user_id: int):
 @app.get("/users/{user_id}")
 async def read_user(user_id: int):  # Добавили ": int"
     return {"user_id": user_id, "type": str(type(user_id))}
+
+fake_tasks_db = [
+    {"task_name": "Task 1"},
+    {"task_name": "Task 2"},
+    {"task_name": "Task 3"},
+    {"task_name": "Task 4"},
+    {"task_name": "Task 5"},
+    {"task_name": "Task 6"},
+    {"task_name": "Task 7"},
+    {"task_name": "Task 8"},
+    {"task_name": "Task 9"},
+    {"task_name": "Task 10"},
+]
+
+@app.get("/tasks")
+async def get_tasks(limit: int = 10, offset: int = 0, keyword: str | None = None):
+    tasks = fake_tasks_db                  # сначала берём все задачи
+
+    if keyword is not None:                # если передали слово, фильтруем
+        filtered = []
+        for task in tasks:
+            if keyword.lower() in task["task_name"].lower():
+                filtered.append(task)
+        tasks = filtered
+
+    return tasks[offset : offset + limit]  # пагинация после фильтрации
+
+class STask(BaseModel):
+    name: str
+    description: str
+    is_done: bool
+    priority: int
