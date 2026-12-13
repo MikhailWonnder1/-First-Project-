@@ -94,3 +94,7 @@ def delete_user(user_id: int):
             return {"message": f"User {user_id} deleted"}
             
     raise HTTPException(status_code=404, detail="User not found")
+
+@app.get("/users/{user_id}")
+async def read_user(user_id: int):  # Добавили ": int"
+    return {"user_id": user_id, "type": str(type(user_id))}
