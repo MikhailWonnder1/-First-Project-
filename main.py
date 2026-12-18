@@ -130,3 +130,4 @@ class STask(BaseModel):
     description: str
     is_done: bool
     priority: int
+
